@@ -1,0 +1,536 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0b0c14;--bg1:#0f1020;--bg2:#161828;--bg3:#1c1f35;--bg4:#222540;
+  --border:#252840;--border2:#303560;
+  --t0:#dde1f5;--t1:#8a90b8;--t2:#484d72;
+  --sql:#5b8dee;--sql2:#1a3a8f;
+  --tab:#9b72f5;--tab2:#4a2a9f;
+  --vba:#f07a3e;--vba2:#8f3a0a;
+  --py:#3dc98a;--py2:#0a6f42;
+  --gold:#e8c84a;--red:#f06e6e;--cyan:#4dd9f0;
+}
+body{background:transparent;font-family:'Inter',sans-serif;color:var(--t0)}
+#app{background:var(--bg0);min-height:700px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border)}
+
+/* NAV */
+#nav{background:var(--bg1);border-bottom:1px solid var(--border);padding:0 14px;display:flex;align-items:center;gap:8px;height:46px;flex-shrink:0}
+#logo{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--cyan);letter-spacing:.08em;cursor:pointer;margin-right:4px}
+.npill{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--border2);color:var(--t1);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px;font-weight:500}
+.npill:hover{color:var(--t0);border-color:var(--t1)}
+.npill.sql-a{background:#0d1f4a;border-color:var(--sql);color:var(--sql)}
+.npill.tab-a{background:#1a0d4a;border-color:var(--tab);color:var(--tab)}
+.npill.vba-a{background:#3d1800;border-color:var(--vba);color:var(--vba)}
+.npill.py-a{background:#003322;border-color:var(--py);color:var(--py)}
+.npill.home-a{background:var(--bg3);border-color:var(--border2);color:var(--t0)}
+#nsep{flex:1}
+#xp-wrap{display:flex;align-items:center;gap:7px}
+#xp-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold)}
+#xp-bar{width:72px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+#xp-fill{height:3px;background:var(--gold);transition:width .5s}
+#lv-b{font-size:10px;padding:2px 7px;border-radius:8px;background:#2a2000;color:var(--gold);font-weight:600}
+#streak-b{font-size:10px;padding:2px 7px;border-radius:8px;background:var(--bg3);color:#ff9944}
+
+/* VIEWS */
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.on{display:flex}
+
+/* HOME */
+#home-wrap{padding:24px;overflow-y:auto;flex:1}
+.home-title{font-size:20px;font-weight:600;margin-bottom:6px}
+.home-sub{font-size:12.5px;color:var(--t1);line-height:1.7;max-width:560px;margin-bottom:24px}
+#disc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.dcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.dcard:hover{background:var(--bg3);transform:translateY(-1px)}
+.dc-icon{font-size:22px;margin-bottom:8px}
+.dc-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.dc-desc{font-size:11px;color:var(--t1);line-height:1.6;margin-bottom:10px}
+.dc-levels{display:flex;gap:6px;margin-bottom:8px}
+.lv-chip{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:500}
+.lv-chip.done-chip{opacity:.4}
+.dc-prog-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.dc-prog-fill{height:3px;border-radius:2px;transition:width .4s}
+.dc-prog-lbl{font-size:10px;color:var(--t2)}
+#stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sbox{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.sbox-n{font-size:20px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.sbox-l{font-size:9px;color:var(--t2);margin-top:3px;letter-spacing:.08em;text-transform:uppercase}
+#xp-pop{position:fixed;top:60px;right:24px;background:var(--bg2);border:1px solid var(--gold);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--gold);font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:99;font-family:'JetBrains Mono',monospace}
+
+/* LESSON LAYOUT */
+#lesson-wrap{display:flex;flex:1;overflow:hidden}
+#sidebar{width:195px;background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#sb-scroll{overflow-y:auto;flex:1;padding-bottom:8px}
+.sb-sec{padding:9px 13px 3px;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);display:flex;align-items:center;gap:5px}
+.sb-sec.locked-sec{opacity:.4}
+.lrow{padding:6px 13px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:7px;color:var(--t1);border-left:2px solid transparent;transition:all .1s;line-height:1.35}
+.lrow:hover{background:var(--bg2);color:var(--t0)}
+.lrow.cur{background:var(--bg3);border-left-color:currentColor}
+.lrow.done .ldot{background:var(--py)}
+.lrow.locked-l{opacity:.25;pointer-events:none}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--bg4);flex-shrink:0;transition:background .3s}
+#sb-foot{padding:9px 13px;border-top:1px solid var(--border);font-size:10px;color:var(--t2)}
+
+/* CONTENT */
+#cpanel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;position:relative}
+#lhdr{padding:13px 15px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+#l-meta{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+#l-disc-tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600;letter-spacing:.04em}
+#l-lvl-tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:500}
+#l-xp{font-size:10px;color:var(--gold)}
+#l-title{font-size:14px;font-weight:600;color:var(--t0);margin-bottom:5px}
+#l-body{font-size:11.5px;line-height:1.8;color:var(--t1)}
+#l-body code{background:var(--bg3);color:var(--cyan);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px}
+#l-body pre{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a8b4d8;overflow-x:auto;line-height:1.65;white-space:pre-wrap}
+#chal-row{display:flex;gap:8px;margin-top:9px}
+#chal-box{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+#chal-tag{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:3px}
+#chal-txt{font-size:11.5px;color:var(--t0);line-height:1.5}
+#ref-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;min-width:155px;max-width:210px}
+#ref-tag{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--tab);text-transform:uppercase;margin-bottom:3px}
+#ref-body{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t1);line-height:1.7}
+
+/* EDITOR */
+#editor-zone{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#editor-wrap{flex:1;min-height:80px;position:relative}
+#editor{width:100%;height:100%;min-height:80px;background:var(--bg0);color:#a8b4d8;border:none;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.75;resize:none;outline:none}
+#ebar{background:var(--bg1);border-top:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-shrink:0}
+#run-btn{border:none;padding:5px 14px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:#0a0b14;transition:background .1s}
+.ebtn{background:transparent;border:1px solid var(--border2);color:var(--t1);padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .1s}
+.ebtn:hover{border-color:var(--t2);color:var(--t0)}
+#ekbd{font-size:10px;color:var(--t2);margin-left:auto;font-family:'JetBrains Mono',monospace}
+#rzone{background:var(--bg1);border-top:1px solid var(--border);flex-shrink:0;max-height:170px;overflow-y:auto}
+#sbar{padding:7px 13px;font-size:11px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border);min-height:33px}
+#s-ico{font-size:12px}
+#s-txt{font-size:11px}
+#rtbl-wrap{padding:5px 13px 8px;overflow-x:auto}
+table.rt{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10.5px;white-space:nowrap}
+table.rt th{color:var(--sql);padding:3px 12px 3px 0;border-bottom:1px solid var(--border);font-weight:500}
+table.rt td{color:#a8b4d8;padding:2px 12px 2px 0;border-bottom:1px solid var(--bg3)}
+#ai-fb{margin:0 13px 8px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:8px 11px;font-size:11px;line-height:1.75;color:var(--t1);display:none}
+#ai-fb.on{display:block}
+#ai-fb-lbl{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--tab);text-transform:uppercase;margin-bottom:3px}
+#locked-ol{display:none;position:absolute;inset:0;background:rgba(11,12,20,.94);z-index:5;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:24px}
+#locked-ol.on{display:flex}
+</style>
+
+<div id="app">
+<div id="xp-pop">+0 XP</div>
+<div id="nav">
+  <div id="logo" onclick="goHome()">ANALYST//TRAIN</div>
+  <div class="npill home-a" id="np-home" onclick="goHome()">🏠 Home</div>
+  <div class="npill" id="np-sql" onclick="openDisc('sql')">🗄 SQL</div>
+  <div class="npill" id="np-tab" onclick="openDisc('tab')">📊 Tableau</div>
+  <div class="npill" id="np-vba" onclick="openDisc('vba')">⚡ VBA</div>
+  <div class="npill" id="np-py" onclick="openDisc('py')">🐍 Python</div>
+  <div id="nsep"></div>
+  <div id="xp-wrap">
+    <span id="xp-lbl">XP 0</span>
+    <div id="xp-bar"><div id="xp-fill" style="width:0%"></div></div>
+    <span id="lv-b">Lv 1</span>
+    <span id="streak-b">0 🔥</span>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="view on" id="view-home">
+ <div id="home-wrap">
+  <div class="home-title">Analyst Skills Training Platform</div>
+  <div class="home-sub">Master the core toolkit of a Data, BI &amp; Financial Analyst — SQL, Tableau, VBA/Macros, and Python. Each discipline is open from the start. Within each, complete Beginner before unlocking Intermediate, and Intermediate before Advanced.</div>
+  <div id="disc-grid">
+   <div class="dcard" onclick="openDisc('sql')">
+    <div class="dc-icon">🗄️</div>
+    <div class="dc-name" style="color:var(--sql)">SQL for Analysts</div>
+    <div class="dc-desc">Write queries to pull, transform, and summarize data from relational databases. Covers reporting queries, joins, aggregations, CTEs, and window functions used daily in analyst roles.</div>
+    <div class="dc-levels" id="chips-sql"></div>
+    <div class="dc-prog-bar"><div class="dc-prog-fill" id="pf-sql" style="background:var(--sql);width:0%"></div></div>
+    <div class="dc-prog-lbl" id="pl-sql">0 / 0 lessons</div>
+   </div>
+   <div class="dcard" onclick="openDisc('tab')">
+    <div class="dc-icon">📊</div>
+    <div class="dc-name" style="color:var(--tab)">Tableau for BI Analysts</div>
+    <div class="dc-desc">Build dashboards, connect data sources, write calculated fields and LOD expressions, and design executive-ready visualizations for business intelligence reporting.</div>
+    <div class="dc-levels" id="chips-tab"></div>
+    <div class="dc-prog-bar"><div class="dc-prog-fill" id="pf-tab" style="background:var(--tab);width:0%"></div></div>
+    <div class="dc-prog-lbl" id="pl-tab">0 / 0 lessons</div>
+   </div>
+   <div class="dcard" onclick="openDisc('vba')">
+    <div class="dc-icon">⚡</div>
+    <div class="dc-name" style="color:var(--vba)">VBA / Macros for Analysts</div>
+    <div class="dc-desc">Automate Excel reporting, build financial models with macros, manipulate sheets programmatically, and create UserForms — essential for financial and operations analysts.</div>
+    <div class="dc-levels" id="chips-vba"></div>
+    <div class="dc-prog-bar"><div class="dc-prog-fill" id="pf-vba" style="background:var(--vba);width:0%"></div></div>
+    <div class="dc-prog-lbl" id="pl-vba">0 / 0 lessons</div>
+   </div>
+   <div class="dcard" onclick="openDisc('py')">
+    <div class="dc-icon">🐍</div>
+    <div class="dc-name" style="color:var(--py)">Python for Analysts</div>
+    <div class="dc-desc">Use Python for data manipulation (pandas), automation, analysis, and visualization. Includes a dedicated lesson on the Python → SQL → Excel workflow used in analyst pipelines.</div>
+    <div class="dc-levels" id="chips-py"></div>
+    <div class="dc-prog-bar"><div class="dc-prog-fill" id="pf-py" style="background:var(--py);width:0%"></div></div>
+    <div class="dc-prog-lbl" id="pl-py">0 / 0 lessons</div>
+   </div>
+  </div>
+  <div id="stats-row">
+   <div class="sbox"><div class="sbox-n" id="st-xp" style="color:var(--gold)">0</div><div class="sbox-l">Total XP</div></div>
+   <div class="sbox"><div class="sbox-n" id="st-done" style="color:var(--py)">0</div><div class="sbox-l">Lessons Done</div></div>
+   <div class="sbox"><div class="sbox-n" id="st-streak" style="color:#ff9944">0</div><div class="sbox-l">Streak 🔥</div></div>
+   <div class="sbox"><div class="sbox-n" id="st-lv" style="color:var(--sql)">1</div><div class="sbox-l">Level</div></div>
+  </div>
+ </div>
+</div>
+
+<!-- LESSON VIEW -->
+<div class="view" id="view-lesson">
+ <div id="lesson-wrap">
+  <div id="sidebar">
+   <div id="sb-scroll"><div id="lesson-list"></div></div>
+   <div id="sb-foot"><div id="sb-done-lbl">0 / 0 done</div></div>
+  </div>
+  <div id="cpanel">
+   <div id="locked-ol">
+    <div style="font-size:28px">🔒</div>
+    <div style="font-size:15px;font-weight:600;color:var(--t1)" id="lo-title">Level Locked</div>
+    <div style="font-size:11.5px;color:var(--t2);max-width:260px;line-height:1.7;margin-top:4px" id="lo-sub"></div>
+   </div>
+   <div id="lhdr">
+    <div id="l-meta">
+     <span id="l-disc-tag"></span>
+     <span id="l-lvl-tag"></span>
+     <span id="l-xp"></span>
+    </div>
+    <div id="l-title"></div>
+    <div id="l-body"></div>
+    <div id="chal-row">
+     <div id="chal-box"><div id="chal-tag">Challenge</div><div id="chal-txt"></div></div>
+     <div id="ref-box"><div id="ref-tag">Reference</div><div id="ref-body"></div></div>
+    </div>
+   </div>
+   <div id="editor-zone">
+    <div id="editor-wrap"><textarea id="editor" spellcheck="false" placeholder="-- Write your answer here...&#10;-- Ctrl+Enter to check"></textarea></div>
+    <div id="ebar">
+     <button id="run-btn" onclick="runCheck()">▶ Check</button>
+     <button class="ebtn" onclick="doHint()">Hint</button>
+     <button class="ebtn" onclick="doAI()">AI Tutor</button>
+     <button class="ebtn" onclick="doReset()">Reset</button>
+     <span id="ekbd">Ctrl+Enter</span>
+    </div>
+    <div id="rzone">
+     <div id="sbar"><span id="s-ico">⬡</span><span id="s-txt" style="color:var(--t2)">Check your answer to see results</span></div>
+     <div id="rtbl-wrap"></div>
+     <div id="ai-fb"><div id="ai-fb-lbl">AI Tutor</div><div id="ai-fb-body"></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script>
+const D = {
+ sql:{name:'SQL',color:'var(--sql)',cls:'sql',xp:[25,40,60],
+  levels:[
+   {name:'Beginner',lessons:[
+    {t:'SELECT & FROM',e:'The foundation of every analyst query. <code>SELECT</code> names the columns; <code>FROM</code> names the table. <code>SELECT *</code> returns every column — useful for exploration but avoid in production reports.',c:"Pull all columns from the sales table. Then rewrite it to return only order_id, product, amount.",h:'SELECT * FROM sales; — then SELECT order_id, product, amount FROM sales;',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.includes('order_id')&&cols.includes('amount')&&!cols.includes('region'),sql:true},
+    {t:'WHERE — Filtering rows',e:'<code>WHERE</code> filters before any aggregation. Essential for analyst work: slicing by region, date range, product line, or status. Operators: <code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>.',c:"Find all orders from the 'North' region with amount over 500.",h:"WHERE region = 'North' AND amount > 500",r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0&&r.every(row=>row[cols.indexOf('region')]==='North'&&Number(row[cols.indexOf('amount')])>500),sql:true},
+    {t:'ORDER BY & LIMIT',e:'Analysts constantly need top-N reports. <code>ORDER BY col DESC</code> sorts highest first. <code>LIMIT n</code> caps rows. Combine for "Top 10 revenue orders" queries.',c:'Return the top 5 orders by amount (order_id, product, amount only).',h:'ORDER BY amount DESC LIMIT 5',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length===5&&cols.includes('amount')&&!cols.includes('region'),sql:true},
+    {t:'Aggregate functions',e:'<code>SUM()</code>, <code>AVG()</code>, <code>COUNT()</code>, <code>MIN()</code>, <code>MAX()</code> are the backbone of reporting. Always pair with <code>GROUP BY</code> when computing per-category. <code>ROUND(value, 2)</code> cleans decimals.',c:'Calculate total revenue and average order value per region.',h:'SELECT region, SUM(amount) AS total_rev, ROUND(AVG(amount),2) AS avg_order FROM sales GROUP BY region;',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.includes('region')&&r.length>1,sql:true},
+    {t:'HAVING — Filtering groups',e:'<code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters the aggregated result after grouping. Critical for "show only regions with revenue above X" queries.',c:'Show only regions where total revenue exceeds 2000.',h:'GROUP BY region HAVING SUM(amount) > 2000',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0&&r.length<5,sql:true},
+    {t:'CASE WHEN — Conditional columns',e:'Creates if/else logic inside a query. Analysts use this to bucket values, flag records, create score tiers, or reformat categories without changing source data.',c:"Add a 'size' column: 'Large' if amount>800, 'Medium' if >300, else 'Small'.",h:"CASE WHEN amount>800 THEN 'Large' WHEN amount>300 THEN 'Medium' ELSE 'Small' END AS size",r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.some(c=>c==='size'||c==='tier'||c==='band'),sql:true},
+   ]},
+   {name:'Intermediate',lessons:[
+    {t:'INNER JOIN — Combining tables',e:'Analysts rarely work with a single table. <code>INNER JOIN</code> links tables on a shared key, returning only matched rows. Use table aliases (<code>s</code>, <code>p</code>) to keep queries readable.',c:"Join sales to products on product_id. Return order_id, product name, category, amount.",h:'SELECT s.order_id, p.name, p.category, s.amount FROM sales s JOIN products p ON s.product_id = p.id;',r:'sales(order_id,product_id,region,amount) · products(id,name,category,cost)',chk:(r,cols)=>r.length>0&&cols.length>=3,sql:true},
+    {t:'LEFT JOIN — Preserving all records',e:'<code>LEFT JOIN</code> keeps all rows from the left table even when no match exists in the right. Use for "all X with or without Y" — e.g. all products whether or not they have sales.',c:'Show all products and their total sales amount. Include products with no sales (NULL).',h:'SELECT p.name, SUM(s.amount) AS total FROM products p LEFT JOIN sales s ON p.id = s.product_id GROUP BY p.name;',r:'sales(order_id,product_id,region,amount) · products(id,name,category,cost)',chk:(r,cols)=>cols.includes('name')&&r.length>=4,sql:true},
+    {t:'Subqueries',e:'A query nested inside another. In analyst work: find records above the average, identify the latest record per group, or filter with dynamic thresholds — all without hardcoding values.',c:'Find all orders where the amount is above the overall average order amount.',h:'WHERE amount > (SELECT AVG(amount) FROM sales)',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0,sql:true},
+    {t:'CTEs — Readable multi-step queries',e:'<code>WITH cte_name AS (...)</code> gives a named temporary result. Analysts use CTEs to break complex reports into readable steps — e.g. first compute region totals, then rank them.',c:'Use a CTE to compute total revenue per region, then select only the top 2 regions.',h:'WITH rev AS (SELECT region, SUM(amount) AS total FROM sales GROUP BY region) SELECT * FROM rev ORDER BY total DESC LIMIT 2;',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length===2&&cols.includes('region'),sql:true},
+    {t:'Date functions for reporting',e:'Analysts constantly slice by date. <code>strftime(\'%Y-%m\', order_date)</code> extracts year-month. <code>date(order_date, \'-30 days\')</code> subtracts days. Used for MoM, YoY, rolling window reports.',c:"Group total sales by year-month. Return month label and total revenue, sorted chronologically.",h:"SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS revenue FROM sales GROUP BY month ORDER BY month;",r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.some(c=>c==='month'||c==='ym'||c==='period'),sql:true},
+    {t:'DISTINCT & NULL handling',e:'<code>SELECT DISTINCT</code> deduplicates. <code>IS NULL</code> / <code>IS NOT NULL</code> checks for missing values. <code>COALESCE(col, default)</code> replaces NULLs — critical for clean financial reporting.',c:'List all unique products, and return orders where region IS NOT NULL.',h:'SELECT DISTINCT product FROM sales; / WHERE region IS NOT NULL',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0,sql:true},
+   ]},
+   {name:'Advanced',lessons:[
+    {t:'Window functions — ROW_NUMBER & RANK',e:'Window functions compute across related rows without collapsing them. <code>ROW_NUMBER() OVER (PARTITION BY region ORDER BY amount DESC)</code> ranks each order within its region.',c:'Rank orders by amount within each region. Return order_id, region, amount, and rank.',h:'ROW_NUMBER() OVER (PARTITION BY region ORDER BY amount DESC) AS rnk',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.some(c=>c.includes('rn')||c.includes('rank')||c.includes('rnk')),sql:true},
+    {t:'Running totals & Moving averages',e:'Critical for financial dashboards. <code>SUM(amount) OVER (ORDER BY order_date)</code> gives a running total. <code>AVG(amount) OVER (ORDER BY order_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code> gives a 3-period moving average.',c:'Calculate a running total of amount ordered by order_date.',h:'SUM(amount) OVER (ORDER BY order_date) AS running_total',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.some(c=>c.includes('run')||c.includes('cumul')||c.includes('total')),sql:true},
+    {t:'LAG & LEAD — Period comparisons',e:'<code>LAG(amount, 1) OVER (ORDER BY order_date)</code> fetches the previous row\'s value. Analysts use this for month-over-month change: current - LAG(current).',c:'For each order, show the previous order\'s amount and the difference.',h:'LAG(amount) OVER (ORDER BY order_date) AS prev_amount',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>cols.some(c=>c.includes('prev')||c.includes('lag')||c.includes('diff')),sql:true},
+    {t:'Self-JOIN for comparisons',e:'Join a table to itself to compare rows. A financial use case: compare each salesperson\'s revenue to a specific benchmark record within the same table.',c:"Pair each order with every other order in the same region (no self-pairs). Show both order IDs and region.",h:'FROM sales a JOIN sales b ON a.region=b.region AND a.order_id!=b.order_id',r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0&&cols.some(c=>c.includes('region')),sql:true},
+    {t:'UNION & reconciliation queries',e:'<code>UNION</code> stacks results from two queries (deduplicates). <code>UNION ALL</code> keeps duplicates (faster). Analysts use UNION to combine actuals vs budget tables, or reconcile two data sources.',c:'Write a query that unions the product names from sales with names from products (deduped).',h:'SELECT product AS name FROM sales UNION SELECT name FROM products;',r:'sales(order_id,product,region,amount) · products(id,name,category,cost)',chk:(r,cols)=>r.length>0,sql:true},
+    {t:'Query optimization basics',e:'For large datasets: select only needed columns, filter early with WHERE, avoid functions on indexed columns in WHERE, use CTEs over nested subqueries, limit SELECT * in production.',c:"Rewrite this slow query correctly:\nSELECT * FROM sales WHERE UPPER(region)='NORTH'",h:"WHERE region = 'North' — never wrap filter columns in functions",r:'sales(order_id,product,region,amount,order_date)',chk:(r,cols)=>r.length>0&&!document.getElementById('editor').value.toUpperCase().includes('UPPER(REGION)'),sql:true},
+   ]}
+  ]
+ },
+ tab:{name:'Tableau',color:'var(--tab)',cls:'tab',xp:[25,40,55],
+  levels:[
+   {name:'Beginner',lessons:[
+    {t:'Connecting to data sources',e:'Tableau connects to Excel/CSV, databases (SQL Server, PostgreSQL, Snowflake), and cloud sources (Salesforce, Google Sheets). <b>Live connection</b>: queries run against source in real-time — always fresh. <b>Extract</b>: Tableau copies data locally as a .hyper file — much faster for large datasets and dashboards shared via Tableau Server.',c:'A financial analyst has a 10M-row SQL Server database and needs a dashboard that refreshes nightly. Should they use Live or Extract? Explain why and how you would set up the refresh.',h:'Extract + scheduled refresh on Tableau Server. Live would be too slow at 10M rows.',r:'Live = real-time | Extract = .hyper file | Server: Schedule > Add',chk:(r,c,a)=>a&&a.toLowerCase().includes('extract')&&a.length>40,sql:false},
+    {t:'Dimensions vs Measures',e:'<b>Dimensions</b>: categorical fields that define how data is sliced — Region, Product, Date, Customer. They appear in blue. <b>Measures</b>: numeric values aggregated in the view — Revenue, Quantity, Profit Margin. They appear in green. Tableau auto-classifies but you can override by right-clicking.',c:'In a financial report dataset (Region, Revenue, FY Quarter, Headcount, Department, Net Margin %), classify each field as Dimension or Measure and explain why.',h:'Dimensions: Region, FY Quarter, Department. Measures: Revenue, Headcount, Net Margin %',r:'Blue pill = Dimension | Green pill = Measure | Right-click to convert',chk:(r,c,a)=>a&&a.toLowerCase().includes('revenue')&&(a.toLowerCase().includes('dimension')||a.toLowerCase().includes('measure')),sql:false},
+    {t:'Building your first chart',e:'Drag a Dimension to Columns and a Measure to Rows — Tableau builds a bar chart automatically. Drag a Dimension to Color on the Marks card to split by category. Change chart type via the Marks card dropdown (Bar, Line, Area, Map, etc.).',c:'Describe step-by-step how to build a bar chart showing Revenue by Quarter, colored by Region, with a reference line at the average.',h:'Columns: Quarter | Rows: SUM(Revenue) | Color: Region | Analytics pane: Average Line',r:'Marks card: Color, Size, Label, Tooltip | Analytics pane: Reference lines',chk:(r,c,a)=>a&&(a.toLowerCase().includes('column')||a.toLowerCase().includes('row'))&&a.length>50,sql:false},
+    {t:'Filters & filter order',e:'Tableau applies filters in this order: <b>Extract → Data Source → Context → Dimension → Measure</b>. Drag any field to the Filters shelf. <b>Context filters</b> (right-click > Add to Context) run first and reduce the dataset for other filters — essential for Top N + filter combinations.',c:'A BI analyst needs a Top 10 customers filter AND a Region filter. Why must the Region filter be set as a Context filter? What goes wrong if it isn\'t?',h:'Without Context, Top 10 is computed across ALL regions first, then region filter is applied — giving fewer than 10.',r:'Context = blue filter | Right-click filter > Add to Context',chk:(r,c,a)=>a&&a.toLowerCase().includes('context')&&a.length>40,sql:false},
+    {t:'Parameters & dynamic views',e:'A Parameter is a viewer-controlled value. Create: right-click Data pane > Create Parameter. Use in calculated fields or filters: <code>[Sales] > [Min Revenue Threshold]</code>. Common analyst uses: dynamic Top N, switchable metrics, date range inputs.',c:'Design a parameter that lets a dashboard viewer switch between showing Top 5, 10, or 25 products by revenue. Write the calculated field that uses it.',h:'Parameter: Integer, list values 5/10/25. Calc field: RANK(SUM([Revenue])) <= [Top N]',r:'Parameter types: Integer, String, Float, Boolean, Date',chk:(r,c,a)=>a&&(a.toLowerCase().includes('parameter')||a.toLowerCase().includes('top n')||a.toLowerCase().includes('rank')),sql:false},
+    {t:'Building a BI dashboard',e:'A dashboard combines multiple sheets. Drag sheets from the left panel. Use <b>Horizontal/Vertical containers</b> for layout control. Add <b>Actions</b> (Dashboard > Actions) to make charts filter each other on click. Best practice: title, consistent palette, 3–5 charts max, filter panel on left.',c:'List 5 best practices for a financial KPI dashboard that will be shown to executives. Include layout, color, interactivity, and labeling considerations.',h:'Think: clear KPIs at top, consistent color for positive/negative, filter actions, no chart junk.',r:'Dashboard menu: Actions | Device layouts | Fixed vs Automatic size',chk:(r,c,a)=>a&&a.length>80,sql:false},
+   ]},
+   {name:'Intermediate',lessons:[
+    {t:'Calculated fields for analysts',e:'Right-click Data pane > Create Calculated Field. Reference fields in [brackets]. Analyst examples: <code>[Revenue] - [Cost]</code> (Gross Profit), <code>[Profit] / [Revenue]</code> (Margin %), <code>IF [Actual] >= [Budget] THEN "On Track" ELSE "At Risk" END</code>.',c:'Write a calculated field called "Gross Margin %" that divides Gross Profit by Revenue and formats as a percentage.',h:'[Gross Profit] / [Revenue] — format the field as Percentage in the field properties.',r:'[Field Name] syntax | Format: right-click field > Default Properties > Number Format',chk:(r,c,a)=>a&&(a.includes('[Gross Profit]')||a.toLowerCase().includes('gross profit'))&&a.includes('/'),sql:false},
+    {t:'IF, IIF & CASE logic',e:'<code>IF [Budget Var] < 0 THEN "Unfavorable" ELSE "Favorable" END</code>. <code>CASE [Region] WHEN "APAC" THEN 1 WHEN "EMEA" THEN 2 END</code>. Use <code>IIF(condition, true, false)</code> for one-liners.',c:'Write a calculated field that flags each order as "Over Budget" if Variance < 0, "On Budget" if = 0, else "Under Budget".',h:'IF [Variance] < 0 THEN "Over Budget" ELSEIF [Variance] = 0 THEN "On Budget" ELSE "Under Budget" END',r:'IF...THEN...ELSEIF...ELSE...END | CASE...WHEN...END',chk:(r,c,a)=>a&&(a.toUpperCase().includes('IF')||a.toUpperCase().includes('CASE'))&&a.toLowerCase().includes('budget'),sql:false},
+    {t:'Date calculations',e:'<code>DATEPART("quarter", [Order Date])</code> → quarter number. <code>DATEDIFF("day", [Contract Start], [Contract End])</code> → days. <code>DATETRUNC("month", [Date])</code> → first day of month. Analysts use these for YTD, QTD, aging reports.',c:'Write calculated fields for: (1) Fiscal Quarter from Order Date, (2) Days to Close from Open Date to Close Date, (3) YTD flag (order date in current year).',h:'DATEPART("quarter",[Date]) | DATEDIFF("day",[Open],[Close]) | YEAR([Date])=YEAR(TODAY())',r:'DATEPART | DATEDIFF | DATETRUNC | TODAY() | NOW()',chk:(r,c,a)=>a&&a.toUpperCase().includes('DATEPART')&&a.toUpperCase().includes('DATEDIFF'),sql:false},
+    {t:'LOD Expressions',e:'Level of Detail expressions compute at a different grain than the view. <code>{ FIXED [Customer] : SUM([Revenue]) }</code> computes per customer regardless of view. <code>{ INCLUDE [Sub-Category] : AVG([Sales]) }</code> adds granularity. Used for cohort analysis, customer-level metrics in aggregate views.',c:'Write a FIXED LOD to calculate each Customer\'s total lifetime revenue, then use it in a view that shows Customer Segment averages.',h:'{ FIXED [Customer] : SUM([Revenue]) } → then AVG this per Segment',r:'{ FIXED [dim] : AGG } | { INCLUDE [dim] : AGG } | { EXCLUDE [dim] : AGG }',chk:(r,c,a)=>a&&a.toUpperCase().includes('FIXED'),sql:false},
+    {t:'Table calculations',e:'Run on aggregated data already in the view. <code>RUNNING_SUM(SUM([Revenue]))</code> = cumulative. <code>WINDOW_AVG(SUM([Revenue]))</code> = average across partition. <code>RANK(SUM([Revenue]))</code> = rank. "Compute Using" controls direction (across, down, cell).',c:'Explain how you would add a running total of Revenue across months, and a % of total column, in the same view.',h:'Quick Table Calc: Running Total | Percent of Total. Set Compute Using: Table (Across)',r:'Add > Quick Table Calculation | Edit Table Calculation > Compute Using',chk:(r,c,a)=>a&&(a.toLowerCase().includes('running')||a.toLowerCase().includes('table calc'))&&a.length>40,sql:false},
+    {t:'Dashboard Actions & interactivity',e:'Actions link sheets together. <b>Filter action</b>: clicking a mark filters another sheet. <b>Highlight action</b>: highlights related marks. <b>URL action</b>: opens a link. Go to Dashboard > Actions > Add Action. Set Source and Target sheets, and "Clearing the selection" behavior.',c:'Design an executive sales dashboard where clicking a region bar chart filters both a product breakdown table and a trend line. Describe the Action configuration.',h:'Add Filter Action: Source=Region bar | Target=Product table AND Trend line | Run on: Select',r:'Dashboard > Actions > Add Action > Filter',chk:(r,c,a)=>a&&(a.toLowerCase().includes('action')||a.toLowerCase().includes('filter'))&&a.length>50,sql:false},
+   ]},
+   {name:'Advanced',lessons:[
+    {t:'Blending vs Joining',e:'<b>Join</b>: at data source level, combines tables before aggregation — one data source. <b>Blend</b>: at view level, links on a shared dimension — two separate data sources. Blend limitation: aggregates are matched, not row-level data. Analysts blend when combining Salesforce + SQL data.',c:'You have actuals in Snowflake and budget in Excel. Explain whether to join or blend, and what the linking dimension would be.',h:'Blend on a shared key like [Month] + [Department]. Cannot join across sources.',r:'Data > Edit Blend Relationships | Primary source = blue tick | Secondary = orange tick',chk:(r,c,a)=>a&&(a.toLowerCase().includes('blend')||a.toLowerCase().includes('join'))&&a.length>40,sql:false},
+    {t:'Performance optimization',e:'Speed up slow workbooks: use Extracts over Live, reduce view marks, use Context filters, avoid string-based LODs, hide unused fields, limit rows with data source filters, use Tableau Prep for pre-aggregation.',c:'A dashboard with 50,000 marks loads in 12 seconds. List 5 specific actions to reduce load time below 3 seconds.',h:'Extract + refresh | Context filters | Aggregate to fewer marks | Hide fields | Pre-join in Prep',r:'Help > Performance Recording | Server > Workbook Performance Stats',chk:(r,c,a)=>a&&a.length>80,sql:false},
+   ]}
+  ]
+ },
+ vba:{name:'VBA',color:'var(--vba)',cls:'vba',xp:[25,40,55],
+  levels:[
+   {name:'Beginner',lessons:[
+    {t:'Recording & editing macros',e:'Open Developer tab > Record Macro. Excel records every action as VBA. Open with Alt+F11. Recorded macros use absolute references by default — use Relative References button for flexible macros. Edit in the VBA editor to remove redundant steps.',c:'You record a macro that formats cell A1 bold and colors it yellow. Write what the generated VBA code would look like, then rewrite it more efficiently.',h:'Range("A1").Font.Bold = True\nRange("A1").Interior.Color = RGB(255,255,0)',r:'Developer > Record Macro | Alt+F11 | Relative References toggle',chk:(r,c,a)=>a&&a.toLowerCase().includes('bold')&&a.toLowerCase().includes('range'),sql:false},
+    {t:'Sub, MsgBox & variables',e:'<code>Sub MacroName()</code> ... <code>End Sub</code> wraps every macro. <code>MsgBox "text"</code> shows a popup. Declare variables: <code>Dim varName As DataType</code>. Use <code>Option Explicit</code> at module top to force declaration — prevents typo bugs.',c:'Write a Sub called "SalesGreeting" that reads the name from cell B2, stores it in a variable, and shows a MsgBox: "Good morning, [name]!"',h:'Dim name As String\nname = Range("B2").Value\nMsgBox "Good morning, " & name & "!"',r:'Dim x As String | & = concatenate | Option Explicit',chk:(r,c,a)=>a&&a.toLowerCase().includes('dim')&&a.toLowerCase().includes('msgbox')&&a.toLowerCase().includes('range'),sql:false},
+    {t:'Working with Ranges & cells',e:'<code>Range("A1").Value</code> reads/writes a cell. <code>Cells(row, col).Value</code> uses numbers. <code>Range("A1:D1").Font.Bold = True</code> formats a range. <code>Sheets("Sheet1").Range("A1")</code> specifies the sheet explicitly — always do this in multi-sheet workbooks.',c:'Write a Sub that creates a report header: A1="Month", B1="Revenue", C1="Expenses", D1="Net" — all bold and with a blue background.',h:'Range("A1:D1").Font.Bold = True\nRange("A1:D1").Interior.Color = RGB(0,112,192)',r:'Range("A1").Value | Cells(r,c).Value | .Font.Bold | .Interior.Color',chk:(r,c,a)=>a&&a.toLowerCase().includes('range')&&(a.toLowerCase().includes('bold')||a.toLowerCase().includes('interior')),sql:false},
+    {t:'For loops — automating reports',e:'<code>For i = 1 To 12</code> iterates months. <code>For Each cell In Range("A1:A100")</code> iterates a range. Find last row dynamically: <code>lastRow = Cells(Rows.Count, "A").End(xlUp).Row</code> — essential for variable-length reports.',c:'Write a Sub that loops through rows 2 to 13 (12 months) and fills column A with month names (January, February, ...) using the MonthName() function.',h:'For i = 1 To 12\n  Cells(i+1, 1).Value = MonthName(i)\nNext i',r:'For i = x To y | Next i | MonthName(n) | Cells(Rows.Count,"A").End(xlUp).Row',chk:(r,c,a)=>a&&a.toLowerCase().includes('for')&&a.toLowerCase().includes('next')&&(a.toLowerCase().includes('monthname')||a.toLowerCase().includes('cells')),sql:false},
+    {t:'If / ElseIf for business logic',e:'<code>If value >= 0 Then ... ElseIf value > -0.05 Then ... Else ... End If</code>. Analysts use If logic to flag budget variances, classify performance tiers, and automate conditional formatting in reports.',c:'Write a Sub that reads a budget variance from C2 and writes to D2: "Favorable" if > 0, "On Track" if = 0, "At Risk" if > -0.1, else "Critical".',h:'If Range("C2").Value > 0 Then ... ElseIf ... Else ... End If',r:'If ... Then | ElseIf ... Then | Else | End If | <> means not equal',chk:(r,c,a)=>a&&a.toLowerCase().includes('if')&&a.toLowerCase().includes('else')&&a.toLowerCase().includes('end if'),sql:false},
+    {t:'Formatting cells programmatically',e:'VBA can replicate all Excel formatting: <code>.NumberFormat = "0.00%"</code> for percentages, <code>"$#,##0"</code> for currency. <code>.Borders.LineStyle = xlContinuous</code>. <code>.ColumnWidth = 15</code>. Automate report formatting instead of doing it manually each month.',c:'Write a Sub that formats B2:B13 as currency ($#,##0.00), sets column B width to 14, and adds a bottom border to row 13.',h:'.NumberFormat = "$#,##0.00" | .ColumnWidth = 14 | .Borders(xlEdgeBottom).LineStyle = xlContinuous',r:'Range.NumberFormat | .ColumnWidth | .Borders | xlContinuous',chk:(r,c,a)=>a&&(a.toLowerCase().includes('numberformat')||a.toLowerCase().includes('columnwidth')||a.toLowerCase().includes('border')),sql:false},
+   ]},
+   {name:'Intermediate',lessons:[
+    {t:'Do While — dynamic data loops',e:'<code>Do While Cells(i,"A").Value <> ""</code> loops until an empty cell — essential for variable-length datasets. Pair with <code>lastRow = Cells(Rows.Count,"A").End(xlUp).Row</code> for robust loops that handle any data size.',c:'Write a Sub that loops through column A until empty, checks if column B value > 1000, and writes "High" or "Normal" to column C.',h:'Do While Cells(i,1).Value <> ""\n  If Cells(i,2).Value > 1000 Then Cells(i,3).Value = "High"\n  Else Cells(i,3).Value = "Normal"\n  i = i + 1\nLoop',r:'Do While ... Loop | Do Until ... Loop | Exit Do',chk:(r,c,a)=>a&&(a.toLowerCase().includes('do while')||a.toLowerCase().includes('do until'))&&a.toLowerCase().includes('loop'),sql:false},
+    {t:'Functions — reusable calculations',e:'A <code>Function</code> returns a value and works like a custom Excel formula. Analysts create functions for recurring calculations: YoY growth, variance %, weighted averages. Call from worksheet: <code>=GrowthRate(B2, B3)</code>.',c:'Write a VBA Function called "GrowthRate" that takes two Doubles (current, prior) and returns the percentage growth.',h:'Function GrowthRate(current As Double, prior As Double) As Double\n  GrowthRate = (current - prior) / prior\nEnd Function',r:'Function Name(arg As Type) As ReturnType | FunctionName = result | End Function',chk:(r,c,a)=>a&&a.toLowerCase().includes('function')&&a.toLowerCase().includes('end function')&&(a.includes('current')||a.includes('prior')),sql:false},
+    {t:'Working with multiple sheets',e:'Loop sheets: <code>For Each ws In ThisWorkbook.Worksheets</code>. Copy sheet: <code>Sheets("Template").Copy After:=Sheets(Sheets.Count)</code>. Rename: <code>ActiveSheet.Name = "Jan 2024"</code>. Analysts automate monthly report generation by copying a template sheet and renaming it.',c:'Write a Sub that creates 12 sheet copies of "Template", naming each after a month (Jan 2024 through Dec 2024).',h:'For i = 1 To 12\n  Sheets("Template").Copy After:=Sheets(Sheets.Count)\n  ActiveSheet.Name = MonthName(i,True) & " 2024"\nNext i',r:'Sheets("name").Copy After:= | ActiveSheet.Name | For Each ws In Worksheets',chk:(r,c,a)=>a&&(a.toLowerCase().includes('copy')||a.toLowerCase().includes('sheets'))&&a.toLowerCase().includes('for'),sql:false},
+    {t:'Error handling',e:'<code>On Error GoTo ErrorLabel</code> redirects on error. <code>On Error Resume Next</code> skips errors silently (use carefully). <code>Err.Number</code> and <code>Err.Description</code> give details. Always include error handling in production macros that open files, connect to databases, or send emails.',c:'Write a Sub that opens a workbook by path, with error handling that shows a friendly message if the file is not found.',h:'On Error GoTo ErrHandle\nWorkbooks.Open path\nExit Sub\nErrHandle:\nMsgBox "File not found: " & Err.Description',r:'On Error GoTo Label | Exit Sub | Label: | Err.Description | Resume Next',chk:(r,c,a)=>a&&a.toLowerCase().includes('on error')&&(a.toLowerCase().includes('goto')||a.toLowerCase().includes('resume')),sql:false},
+    {t:'Arrays for batch processing',e:'<code>Dim arr(1 To 12) As Double</code>. Dynamic: <code>Dim arr() As Double</code> then <code>ReDim arr(1 To n)</code>. Reading a range into an array: <code>arr = Range("B2:B13").Value</code> — much faster than looping cell by cell for large datasets.',c:'Write a Sub that reads 12 monthly revenue values from B2:B13 into an array, computes the annual total and average, then writes both to B15 and B16.',h:'Dim arr As Variant\narr = Range("B2:B13").Value\nFor i = 1 To 12: total = total + arr(i,1): Next i',r:'arr = Range(...).Value | arr(i,1) for column data | ReDim Preserve',chk:(r,c,a)=>a&&(a.toLowerCase().includes('dim')||a.toLowerCase().includes('arr'))&&a.toLowerCase().includes('range'),sql:false},
+    {t:'UserForms for data entry',e:'Insert > UserForm. Add controls from Toolbox: TextBox, ComboBox, Label, CommandButton. Show: <code>UserForm1.Show</code>. Read input: <code>Me.txtRevenue.Value</code>. Write to sheet on submit: prevents data entry errors vs raw cell editing.',c:'Describe how to build a UserForm that lets a financial analyst enter Month, Revenue, and Expenses — then writes all three to the next empty row in the data sheet.',h:'TextBox x3 or ComboBox for Month. On Submit button click: find last row, write values, Unload Me.',r:'Insert > UserForm | Me.ControlName.Value | Unload Me | Controls: TextBox, ComboBox, Label, CommandButton',chk:(r,c,a)=>a&&a.toLowerCase().includes('textbox')&&(a.toLowerCase().includes('button')||a.toLowerCase().includes('submit')||a.toLowerCase().includes('unload')),sql:false},
+   ]},
+   {name:'Advanced',lessons:[
+    {t:'Automating Outlook emails',e:'Reference: Microsoft Outlook Object Library. <code>Dim olApp As New Outlook.Application</code>. <code>Set mail = olApp.CreateItem(0)</code>. Set To, CC, Subject, Body, Attachments. Analysts automate monthly report distribution — send 50 personalized reports with one click.',c:'Write a Sub that emails a monthly report: Subject "May 2024 Revenue Report", attaches the current workbook, sends to a list in column A.',h:'For each row in col A: Set mail = olApp.CreateItem(0) | mail.To = Cells(i,1) | mail.Attachments.Add ThisWorkbook.FullName | mail.Send',r:'Outlook.Application | .CreateItem(0) | .To .Subject .Body .Attachments.Add .Send',chk:(r,c,a)=>a&&(a.toLowerCase().includes('outlook')||a.toLowerCase().includes('createitem'))&&a.toLowerCase().includes('send'),sql:false},
+    {t:'Connecting VBA to SQL databases',e:'Use ADO (ActiveX Data Objects): <code>Dim conn As ADODB.Connection</code>. Reference: Microsoft ActiveX Data Objects. Connect string: <code>"Provider=SQLOLEDB;Server=...;Database=...;Trusted_Connection=Yes"</code>. Run queries, return results to Excel — eliminates manual copy-paste from SSMS.',c:'Write the VBA structure to connect to a SQL Server database, run "SELECT * FROM sales WHERE region=\'North\'", and paste results starting at cell A2.',h:'conn.Open connStr | Set rs = conn.Execute(sql) | Sheet1.Range("A2").CopyFromRecordset rs',r:'ADODB.Connection | .Open | .Execute | CopyFromRecordset | rs.Close | conn.Close',chk:(r,c,a)=>a&&(a.toLowerCase().includes('adodb')||a.toLowerCase().includes('connection')||a.toLowerCase().includes('copyfromrecordset')),sql:false},
+   ]}
+  ]
+ },
+ py:{name:'Python',color:'var(--py)',cls:'py',xp:[25,40,60],
+  levels:[
+   {name:'Beginner',lessons:[
+    {t:'Python for analysts — setup',e:'Analysts use Python via Jupyter Notebook or VS Code. Install: <code>pip install pandas openpyxl sqlalchemy matplotlib</code>. Import convention: <code>import pandas as pd</code>. Python replaces manual Excel work for large datasets, automation, and repeatable analysis.',c:'List the 5 core Python libraries an analyst needs and what each is used for. Then write the import statements for all five.',h:'pandas (data), numpy (math), matplotlib (charts), sqlalchemy (DB), openpyxl (Excel)\nimport pandas as pd\nimport numpy as np...',r:'pandas | numpy | matplotlib | sqlalchemy | openpyxl',chk:(r,c,a)=>a&&a.toLowerCase().includes('pandas')&&a.toLowerCase().includes('import'),sql:false},
+    {t:'Loading & inspecting data',e:'<code>df = pd.read_csv("sales.csv")</code> or <code>pd.read_excel("report.xlsx")</code>. Inspect: <code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code>, <code>df.shape</code>. Check nulls: <code>df.isnull().sum()</code>. Always inspect before analyzing.',c:'Write Python code to load a CSV called "sales_data.csv", show the first 5 rows, print the column names, shape, and count of nulls per column.',h:'df = pd.read_csv("sales_data.csv")\nprint(df.head())\nprint(df.columns)\nprint(df.shape)\nprint(df.isnull().sum())',r:'pd.read_csv() | pd.read_excel() | .head() | .info() | .describe() | .isnull().sum()',chk:(r,c,a)=>a&&a.toLowerCase().includes('read_csv')&&(a.toLowerCase().includes('head')||a.toLowerCase().includes('info')),sql:false},
+    {t:'Filtering & selecting data',e:'Select column: <code>df["Revenue"]</code>. Multiple: <code>df[["Month","Revenue"]]</code>. Filter rows: <code>df[df["Region"]=="North"]</code>. Combine: <code>df[(df["Revenue"]>1000) & (df["Region"]=="North")]</code>. <code>.loc[]</code> for label-based, <code>.iloc[]</code> for position-based.',c:'Write code to filter a DataFrame to only North and East regions, with Revenue > 500, selecting only Month, Region, Revenue columns.',h:'df[(df["Region"].isin(["North","East"]) & (df["Revenue"]>500))][["Month","Region","Revenue"]]',r:'df[condition] | .isin() | .loc[rows, cols] | & for AND | | for OR',chk:(r,c,a)=>a&&(a.toLowerCase().includes('isin')||a.toLowerCase().includes('df['))&&a.toLowerCase().includes('revenue'),sql:false},
+    {t:'Groupby & aggregations',e:'<code>df.groupby("Region")["Revenue"].sum()</code>. Multiple aggs: <code>df.groupby("Region").agg({"Revenue":"sum","Orders":"count","Margin":"mean"})</code>. Reset index: <code>.reset_index()</code>. Equivalent to SQL GROUP BY — backbone of analyst summaries.',c:'Write code to group sales by Region AND Quarter, computing total Revenue, average Margin, and order count. Reset the index.',h:'df.groupby(["Region","Quarter"]).agg({"Revenue":"sum","Margin":"mean","Order_ID":"count"}).reset_index()',r:'.groupby() | .agg({"col":"func"}) | .reset_index() | sum/mean/count/min/max',chk:(r,c,a)=>a&&a.toLowerCase().includes('groupby')&&a.toLowerCase().includes('agg'),sql:false},
+    {t:'Cleaning & transforming data',e:'Rename: <code>df.rename(columns={"old":"new"})</code>. Fill nulls: <code>df["col"].fillna(0)</code>. Drop nulls: <code>df.dropna()</code>. String ops: <code>df["Name"].str.upper()</code>. New column: <code>df["Profit"] = df["Revenue"] - df["Cost"]</code>. Type cast: <code>df["Amount"].astype(float)</code>.',c:'Write code to: rename "Amt" to "Amount", fill null Regions with "Unknown", add a "Profit" column (Revenue - Cost), and convert Amount to float.',h:'df.rename(columns={"Amt":"Amount"}, inplace=True)\ndf["Region"].fillna("Unknown", inplace=True)\ndf["Profit"] = df["Revenue"] - df["Cost"]',r:'.rename() | .fillna() | .dropna() | .astype() | df["new"] = expr',chk:(r,c,a)=>a&&a.toLowerCase().includes('rename')&&(a.toLowerCase().includes('fillna')||a.toLowerCase().includes('profit')),sql:false},
+    {t:'Basic visualization',e:'<code>import matplotlib.pyplot as plt</code>. Bar: <code>df.plot(kind="bar", x="Region", y="Revenue")</code>. Line: <code>kind="line"</code>. Analyst tip: use <code>plt.title()</code>, <code>plt.tight_layout()</code>, <code>plt.savefig("report.png")</code> to save charts for reports.',c:'Write code to create a bar chart of Revenue by Region, with a title "Revenue by Region Q1", axis labels, and save it as "q1_revenue.png".',h:'df.groupby("Region")["Revenue"].sum().plot(kind="bar")\nplt.title("Revenue by Region Q1")\nplt.savefig("q1_revenue.png")',r:'matplotlib.pyplot as plt | .plot(kind=) | plt.title/xlabel/ylabel | plt.savefig()',chk:(r,c,a)=>a&&(a.toLowerCase().includes('plot')||a.toLowerCase().includes('matplotlib'))&&a.toLowerCase().includes('savefig'),sql:false},
+   ]},
+   {name:'Intermediate',lessons:[
+    {t:'Merging & joining DataFrames',e:'<code>pd.merge(df1, df2, on="key", how="inner")</code>. How: <code>"inner"</code>, <code>"left"</code>, <code>"right"</code>, <code>"outer"</code> — mirrors SQL JOINs. Concat rows: <code>pd.concat([df1, df2], ignore_index=True)</code>. Analysts merge actuals with budget tables, product with sales, etc.',c:'Write code to left-join a sales DataFrame to a products DataFrame on "product_id", then compute Revenue - (Quantity * Cost) as "Gross Profit".',h:'merged = pd.merge(sales, products, on="product_id", how="left")\nmerged["Gross Profit"] = merged["Revenue"] - (merged["Quantity"]*merged["Cost"])',r:'pd.merge(df1,df2,on=,how=) | pd.concat([]) | left/right/inner/outer',chk:(r,c,a)=>a&&a.toLowerCase().includes('merge')&&a.toLowerCase().includes('gross profit'),sql:false},
+    {t:'Pivot tables in Python',e:'<code>pd.pivot_table(df, values="Revenue", index="Region", columns="Quarter", aggfunc="sum", fill_value=0)</code>. Equivalent to Excel pivot tables. Analysts use these for cross-tab summaries: regions × quarters, products × months.',c:'Build a pivot table showing total Revenue broken down by Region (rows) and Quarter (columns). Fill missing combos with 0.',h:'pd.pivot_table(df, values="Revenue", index="Region", columns="Quarter", aggfunc="sum", fill_value=0)',r:'pd.pivot_table(df, values=, index=, columns=, aggfunc=, fill_value=)',chk:(r,c,a)=>a&&a.toLowerCase().includes('pivot_table')&&(a.toLowerCase().includes('index')&&a.toLowerCase().includes('columns')),sql:false},
+    {t:'Python → SQL: querying databases',e:'<code>from sqlalchemy import create_engine</code>. Connect: <code>engine = create_engine("postgresql://user:pass@host/db")</code>. Query: <code>df = pd.read_sql("SELECT * FROM sales WHERE region=\'North\'", engine)</code>. Analysts use this to pull SQL results directly into pandas — no copy-paste from SSMS or pgAdmin.',c:'Write Python code to connect to a PostgreSQL database called "analytics_db" and load all rows from the "fact_sales" table where year = 2024 into a DataFrame.',h:'engine = create_engine("postgresql://user:pass@localhost/analytics_db")\ndf = pd.read_sql("SELECT * FROM fact_sales WHERE year=2024", engine)',r:'sqlalchemy.create_engine | pd.read_sql(query, engine) | connection strings per DB type',chk:(r,c,a)=>a&&a.toLowerCase().includes('create_engine')&&a.toLowerCase().includes('read_sql'),sql:false},
+    {t:'Python → Excel: writing reports',e:'<code>df.to_excel("output.xlsx", index=False)</code>. Multiple sheets: <code>with pd.ExcelWriter("report.xlsx") as writer: df1.to_excel(writer, sheet_name="Sales"); df2.to_excel(writer, sheet_name="Summary")</code>. Format with openpyxl after writing. Automates monthly Excel report generation.',c:'Write Python code to export three DataFrames (sales, summary, charts_data) to a single Excel file "monthly_report.xlsx", each on its own named sheet.',h:'with pd.ExcelWriter("monthly_report.xlsx") as writer:\n  sales.to_excel(writer, sheet_name="Sales", index=False)\n  summary.to_excel(writer, sheet_name="Summary", index=False)',r:'pd.ExcelWriter | .to_excel(writer, sheet_name=) | openpyxl for formatting',chk:(r,c,a)=>a&&(a.toLowerCase().includes('excelwriter')||a.toLowerCase().includes('to_excel'))&&a.toLowerCase().includes('sheet_name'),sql:false},
+    {t:'Automating repetitive analyst tasks',e:'Python excels at replacing monthly manual work. Pattern: load → clean → transform → output. Use <code>os.listdir()</code> to process folder of files. <code>glob.glob("*.csv")</code> for pattern matching. Schedule with Task Scheduler (Windows) or cron (Mac/Linux).',c:'Write Python code that reads every CSV in a folder called "monthly_reports/", combines them into one DataFrame, adds a "source_file" column, and saves as "combined.xlsx".',h:'import glob\nfiles = glob.glob("monthly_reports/*.csv")\ndfs = []\nfor f in files:\n  df = pd.read_csv(f)\n  df["source_file"] = f\n  dfs.append(df)\npd.concat(dfs).to_excel("combined.xlsx", index=False)',r:'glob.glob() | os.listdir() | pd.concat([list]) | for f in files',chk:(r,c,a)=>a&&(a.toLowerCase().includes('glob')||a.toLowerCase().includes('os.listdir'))&&a.toLowerCase().includes('concat'),sql:false},
+    {t:'Python → SQL → Excel: full pipeline',e:'The complete analyst automation pipeline:\n1. <b>Query SQL</b>: pull data with sqlalchemy + pandas\n2. <b>Transform</b>: clean, aggregate, calculate in pandas\n3. <b>Output to Excel</b>: write formatted report with ExcelWriter\n4. <b>Email report</b> (optional): use smtplib or Outlook COM\nThis replaces hours of manual monthly reporting.',c:'Write a complete Python script that: (1) queries a SQL Server for monthly sales data, (2) computes revenue by region using groupby, (3) exports the summary to "sales_summary.xlsx" on sheet "By Region", (4) prints "Report complete."',h:'engine = create_engine("mssql+pyodbc://...")\ndf = pd.read_sql(sql, engine)\nsummary = df.groupby("region")["revenue"].sum().reset_index()\nwith pd.ExcelWriter("sales_summary.xlsx") as w:\n  summary.to_excel(w, sheet_name="By Region", index=False)\nprint("Report complete.")',r:'Full stack: sqlalchemy → pd.read_sql → .groupby → ExcelWriter → .to_excel',chk:(r,c,a)=>a&&a.toLowerCase().includes('create_engine')&&a.toLowerCase().includes('groupby')&&(a.toLowerCase().includes('to_excel')||a.toLowerCase().includes('excelwriter')),sql:false},
+   ]},
+   {name:'Advanced',lessons:[
+    {t:'Advanced pandas: window & rank',e:'<code>df["running_total"] = df["Revenue"].cumsum()</code>. <code>df["rank"] = df["Revenue"].rank(ascending=False)</code>. <code>df["pct_change"] = df["Revenue"].pct_change()</code>. <code>df.rolling(3).mean()</code> for 3-period moving average. Mirrors SQL window functions.',c:'Write pandas code to compute: running total of Revenue, MoM % change, and a 3-month rolling average. Add all three as new columns.',h:'df["running"] = df["Revenue"].cumsum()\ndf["mom_pct"] = df["Revenue"].pct_change()\ndf["roll_avg"] = df["Revenue"].rolling(3).mean()',r:'.cumsum() | .pct_change() | .rolling(n).mean() | .rank()',chk:(r,c,a)=>a&&a.toLowerCase().includes('cumsum')&&a.toLowerCase().includes('pct_change'),sql:false},
+    {t:'Financial modeling with Python',e:'Build DCF models, scenario analysis, and sensitivity tables. <code>numpy</code> for math: <code>np.npv(rate, cashflows)</code>, <code>np.irr(cashflows)</code>. Use <code>itertools.product</code> for scenario grids. Output to Excel with openpyxl for formatted deliverables.',c:'Write Python code that builds a simple 5-year revenue forecast: start revenue = 1,000,000, growth rates to test = [0.05, 0.10, 0.15]. Print a table of projected revenue for each rate over 5 years.',h:'for rate in [0.05, 0.10, 0.15]:\n  rev = 1_000_000\n  for yr in range(1,6):\n    rev *= (1+rate)\n    print(f"Rate {rate:.0%} Year {yr}: ${rev:,.0f}")',r:'numpy: np.npv() np.irr() | itertools.product for scenarios | f-strings for formatting',chk:(r,c,a)=>a&&(a.toLowerCase().includes('for rate')||a.toLowerCase().includes('growth'))&&a.toLowerCase().includes('revenue'),sql:false},
+   ]}
+  ]
+ }
+};
+
+// State
+let st = {cur:{disc:'sql',lvl:0,li:0}, done:{sql:{},tab:{},vba:{},py:{}}, xp:0, streak:0};
+let db, SQL;
+
+function lvKey(i){return 'l'+i}
+function totalFor(disc){return D[disc].levels.reduce((a,l)=>a+l.lessons.length,0)}
+function doneFor(disc){return Object.values(st.done[disc]).reduce((a,s)=>a+(s.size||0),0)}
+function lvDone(disc,li){return (st.done[disc][lvKey(li)]||new Set()).size}
+function lvTotal(disc,li){return D[disc].levels[li].lessons.length}
+function lvLocked(disc,li){return li>0 && lvDone(disc,li-1)<lvTotal(disc,li-1)}
+
+async function initDB(){
+  if(!SQL) SQL=await initSqlJs({locateFile:f=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}`});
+  if(db) db.close();
+  db=new SQL.Database();
+  db.run(`CREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT,category TEXT,cost REAL);
+INSERT INTO products VALUES(1,'Laptop','Electronics',600),(2,'Mouse','Electronics',15),(3,'Desk','Furniture',200),(4,'Chair','Furniture',150),(5,'Monitor','Electronics',250),(6,'Keyboard','Electronics',40);
+CREATE TABLE sales(order_id INTEGER PRIMARY KEY,product TEXT,product_id INTEGER,region TEXT,amount REAL,order_date TEXT);
+INSERT INTO sales VALUES(1,'Laptop',1,'North',1200,'2024-01-05'),(2,'Mouse',2,'South',45,'2024-01-07'),(3,'Desk',3,'North',800,'2024-01-08'),(4,'Laptop',1,'East',1100,'2024-02-10'),(5,'Monitor',5,'North',600,'2024-02-12'),(6,'Chair',4,'South',300,'2024-02-14'),(7,'Mouse',2,'East',90,'2024-03-01'),(8,'Laptop',1,'West',1300,'2024-03-05'),(9,'Keyboard',6,'North',120,'2024-03-10'),(10,'Desk',3,'West',850,'2024-03-15'),(11,'Monitor',5,'South',580,'2024-04-02'),(12,'Chair',4,'North',320,'2024-04-08');`);
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-'+id).classList.add('on');
+  document.querySelectorAll('.npill').forEach(p=>{p.className='npill'});
+  document.getElementById('np-home').className='npill home-a';
+  if(id==='lesson') document.getElementById('np-'+st.cur.disc).className='npill '+st.cur.disc+'-a';
+}
+
+function goHome(){showView('home');updateHome()}
+
+function openDisc(disc){
+  st.cur.disc=disc; st.cur.lvl=0; st.cur.li=0;
+  showView('lesson');
+  renderSidebar(); renderLesson();
+}
+
+function renderSidebar(){
+  const disc=st.cur.disc, Disc=D[disc];
+  const list=document.getElementById('lesson-list');
+  list.innerHTML='';
+  let td=0,dd=0;
+  Disc.levels.forEach((lv,li)=>{
+    const locked=lvLocked(disc,li);
+    const sec=document.createElement('div');
+    sec.className='sb-sec'+(locked?' locked-sec':'');
+    sec.innerHTML=`<span style="color:${Disc.color}">${lv.name}</span>${locked?'<span>🔒</span>':''}`;
+    list.appendChild(sec);
+    lv.lessons.forEach((l,idx)=>{
+      const isDone=(st.done[disc][lvKey(li)]||new Set()).has(idx);
+      const isActive=li===st.cur.lvl&&idx===st.cur.li;
+      const el=document.createElement('div');
+      el.className='lrow'+(isActive?' cur':'')+(isDone?' done':'')+(locked?' locked-l':'');
+      if(isActive) el.style.color=Disc.color;
+      el.innerHTML=`<div class="ldot"></div><span>${l.t}</span>`;
+      if(!locked) el.onclick=()=>{st.cur.lvl=li;st.cur.li=idx;renderSidebar();renderLesson()};
+      list.appendChild(el);
+      td++;if(isDone)dd++;
+    });
+  });
+  document.getElementById('sb-done-lbl').textContent=`${dd} / ${td} done`;
+}
+
+function renderLesson(){
+  const {disc,lvl,li}=st.cur, Disc=D[disc];
+  const lv=Disc.levels[lvl], l=lv.lessons[li];
+  const locked=lvLocked(disc,lvl);
+  const lo=document.getElementById('locked-ol');
+  if(locked){
+    const prev=Disc.levels[lvl-1];
+    document.getElementById('lo-title').textContent=lv.name+' Locked';
+    document.getElementById('lo-sub').textContent=`Complete all ${prev.name} lessons (${lvDone(disc,lvl-1)}/${lvTotal(disc,lvl-1)}) to unlock.`;
+    lo.classList.add('on');
+  } else lo.classList.remove('on');
+
+  const tag=document.getElementById('l-disc-tag');
+  tag.textContent=Disc.name;
+  tag.style.background=disc==='sql'?'#0d1f4a':disc==='tab'?'#1a0d4a':disc==='vba'?'#3d1800':'#003322';
+  tag.style.color=Disc.color;
+  const lvtag=document.getElementById('l-lvl-tag');
+  lvtag.textContent=lv.name; lvtag.style.background='var(--bg3)'; lvtag.style.color='var(--t1)';
+  document.getElementById('l-xp').textContent=`+${Disc.xp[lvl]} XP`;
+  document.getElementById('l-title').textContent=l.t;
+  document.getElementById('l-body').innerHTML=l.e.replace(/\n/g,'<br>');
+  document.getElementById('chal-txt').textContent=l.c;
+  document.getElementById('ref-body').innerHTML=l.r.split('|').map(s=>`<div>${s.trim()}</div>`).join('');
+  document.getElementById('editor').value='';
+  document.getElementById('rtbl-wrap').innerHTML='';
+  document.getElementById('ai-fb').classList.remove('on');
+  setStatus('⬡','Check your answer to see results','var(--t2)');
+
+  const rb=document.getElementById('run-btn');
+  rb.style.background=Disc.color;
+}
+
+function setStatus(ico,txt,col){
+  document.getElementById('s-ico').textContent=ico;
+  document.getElementById('s-txt').textContent=txt;
+  document.getElementById('s-txt').style.color=col;
+}
+
+function runCheck(){
+  const ans=document.getElementById('editor').value.trim();
+  if(!ans) return;
+  const {disc,lvl,li}=st.cur, Disc=D[disc], l=Disc.levels[lvl].lessons[li];
+  document.getElementById('rtbl-wrap').innerHTML='';
+  document.getElementById('ai-fb').classList.remove('on');
+
+  if(l.sql){
+    try{
+      const res=db.exec(ans);
+      if(!res.length){setStatus('✓','Query ran — no rows returned','var(--py)');return}
+      const {columns:cols,values:rows}=res[0];
+      const passed=l.chk(rows,cols,ans);
+      markResult(passed,disc,lvl,li,Disc,l);
+      setStatus(passed?'✓':'◎',passed?`Correct! ${rows.length} row(s) returned.`:`Ran OK — ${rows.length} rows — challenge not fully satisfied yet.`,passed?'var(--py)':'var(--gold)');
+      const t=document.createElement('table');t.className='rt';
+      const th=document.createElement('thead'),hr=document.createElement('tr');
+      cols.forEach(c=>{const th2=document.createElement('th');th2.textContent=c;hr.appendChild(th2)});
+      th.appendChild(hr);t.appendChild(th);
+      const tb=document.createElement('tbody');
+      rows.slice(0,15).forEach(row=>{const tr=document.createElement('tr');row.forEach(cell=>{const td=document.createElement('td');td.textContent=cell??'NULL';tr.appendChild(td)});tb.appendChild(tr)});
+      t.appendChild(tb);document.getElementById('rtbl-wrap').appendChild(t);
+    }catch(e){setStatus('✗','Error: '+e.message,'var(--red)')}
+  } else {
+    const passed=l.chk(null,null,ans);
+    markResult(passed,disc,lvl,li,Disc,l);
+    setStatus(passed?'✓':'◎',passed?'Great answer! Advancing...':'Good start — expand your answer to cover all parts of the challenge.', passed?'var(--py)':'var(--gold)');
+  }
+}
+
+function markResult(passed,disc,lvl,li,Disc,l){
+  if(!st.done[disc][lvKey(lvl)]) st.done[disc][lvKey(lvl)]=new Set();
+  if(passed && !st.done[disc][lvKey(lvl)].has(li)){
+    st.done[disc][lvKey(lvl)].add(li);
+    st.xp+=Disc.xp[lvl]; st.streak++;
+    xpPop(Disc.xp[lvl]); updateNav(); updateHome();
+    setTimeout(()=>{
+      const nextLi=li+1;
+      if(nextLi<Disc.levels[lvl].lessons.length){st.cur.li=nextLi;}
+      else if(lvl+1<Disc.levels.length){st.cur.lvl=lvl+1;st.cur.li=0;}
+      renderSidebar();renderLesson();
+    },1000);
+  }
+}
+
+function doHint(){const l=D[st.cur.disc].levels[st.cur.lvl].lessons[st.cur.li];setStatus('💡','Hint: '+l.h,'var(--gold)')}
+function doReset(){document.getElementById('editor').value='';document.getElementById('rtbl-wrap').innerHTML='';document.getElementById('ai-fb').classList.remove('on');setStatus('⬡','Check your answer to see results','var(--t2)')}
+
+async function doAI(){
+  const ans=document.getElementById('editor').value.trim();
+  const {disc,lvl,li}=st.cur, l=D[disc].levels[lvl].lessons[li];
+  const fb=document.getElementById('ai-fb'), body=document.getElementById('ai-fb-body');
+  fb.classList.add('on'); body.textContent='Thinking...';
+  const prompt=`You are a friendly data analyst trainer. The student is learning ${D[disc].name} at the ${D[disc].levels[lvl].name} level.\n\nLesson: "${l.t}"\nChallenge: "${l.c}"\nHint: ${l.h}\n\nStudent answer:\n${ans||'(empty)'}\n\nGive 2-3 sentences of encouraging, specific feedback. Highlight what is correct, give one targeted tip. Do NOT give away the full answer.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:220,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    body.textContent=data.content?.[0]?.text??'Could not get feedback right now.';
+  }catch(e){body.textContent='AI Tutor unavailable. Try the Hint button!'}
+}
+
+function xpPop(amt){
+  const el=document.getElementById('xp-pop');
+  el.textContent='+'+amt+' XP'; el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',1800);
+}
+
+function updateNav(){
+  const lv=Math.floor(st.xp/200)+1, pct=(st.xp%200)/200*100;
+  document.getElementById('xp-lbl').textContent='XP '+st.xp;
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('lv-b').textContent='Lv '+lv;
+  document.getElementById('streak-b').textContent=st.streak+' 🔥';
+}
+
+function updateHome(){
+  const totalAll=Object.keys(D).reduce((a,d)=>a+totalFor(d),0);
+  const doneAll=Object.keys(D).reduce((a,d)=>a+doneFor(d),0);
+  document.getElementById('st-xp').textContent=st.xp;
+  document.getElementById('st-done').textContent=doneAll;
+  document.getElementById('st-streak').textContent=st.streak;
+  document.getElementById('st-lv').textContent=Math.floor(st.xp/200)+1;
+  Object.keys(D).forEach(disc=>{
+    const total=totalFor(disc), done=doneFor(disc);
+    const pct=total?Math.round(done/total*100):0;
+    document.getElementById('pf-'+disc).style.width=pct+'%';
+    document.getElementById('pl-'+disc).textContent=`${done} / ${total} lessons`;
+    const chips=document.getElementById('chips-'+disc);
+    chips.innerHTML=D[disc].levels.map((lv,li)=>{
+      const ld=lvDone(disc,li), lt=lvTotal(disc,li);
+      const locked=lvLocked(disc,li);
+      const bg=disc==='sql'?'#0d1f4a':disc==='tab'?'#1a0d4a':disc==='vba'?'#3d1800':'#003322';
+      return `<span class="lv-chip${locked?' done-chip':''}" style="background:${bg};color:${D[disc].color}">${lv.name} ${ld}/${lt}</span>`;
+    }).join('');
+  });
+}
+
+document.getElementById('editor').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCheck()}});
+initDB().then(()=>{updateNav();updateHome()});
+</script>
